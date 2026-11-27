@@ -26,23 +26,59 @@
       function () {
         // écrire le JQuery ici
         console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
-        // Fstop
-        var Fstop = function () {
-          $('audio').not('#idZIK').remove()
-        } //fin Fstop
-        $('#idStop').on('click', Fstop)
-
+        
         // Fplay
-        var Fplay = function (Pfile) {
-          var oAudio = $('<audio autoplay> <source src="' + Pfile + '"></audio>')
-          $('body').append(oAudio);
+        let Fplay = function (Pfile) {  // Début fonction Fplay
+          let oAudio = $('<audio autoplay id="idFX"> <source src="'+Pfile+'"></audio>')
+          $('body').append(oAudio)
         } //fin Fplay
 
-        //FplayZIK
-        let FplayZIK = function (Pfile) {
-          var oAudio = $('<audio id="idZIK" loop autoplay><source src="Musique-de-fond.mp3" type="audio/mpeg"></audio>')
+        // Fstop
+        let Fstop = function () {
+          // Début fonction Fstop 
+          $('#idFX').remove()
+        } //fin Fstop
+
+        // FstopZIK
+        let FstopZIK = function () {
+          // Début fonction FstopZIK
+          $('#idBTzik').remove()
+          $('#idZIK').remove()
+        } //fin FstopZIK
+
+        // FcontinueZIK
+        let FcontinueZIK = function () { // Début fonction FcontinueZIK
+          let oAudio = $('#idZIK')
+          let jsAudio=oAudio[0]
+          jsAudio.play()
+          $('#idBTzik').remove()
+          let oBT = $('<button id="idBTzik">Pause</button>')
+          $('body').append(oBT)
+          oBT.on('click',FpauseZIK)
+        } //fin FcontinueZIK
+
+        // FpauseZIK
+        let FpauseZIK = function () { // Début fonction FplayZIK
+          let oAudio = $('#idZIK')
+          let jsAudio = oAudio[0]
+          jsAudio.pause()
+          $('#idBTzik').remove()
+          let oBT = $('<button id="idBTzik">Continue</button>')
+          $('body').append(oBT)
+          oBT.on('click', FcontinueZIK)
+        } //fin FpauseZIK
+
+
+        // FplayZIK
+        let FplayZIK = function () { // Début fonction FplayZIK
+          let oAudio = $('<audio autoplay loop id="idZIK"><source src="Musique-de-fond.mp3"></audio>')
           $('body').append(oAudio)
-        }
+          $('idBTzik').remove()
+          let oBT = $('<button id="idBTzik">Pause</button>')
+          $('body').append(oBT)
+          oBT.on('click', FpauseZIK)
+        } //fin FplayZIK
+
 
 
          // Fscene12

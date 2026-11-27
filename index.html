@@ -28,17 +28,21 @@
         console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
         // Fstop
         var Fstop = function () {
-          $('audio').remove()
+          $('audio').not('#idZIK').remove()
         } //fin Fstop
         $('#idStop').on('click', Fstop)
 
         // Fplay
         var Fplay = function (Pfile) {
           var oAudio = $('<audio autoplay> <source src="' + Pfile + '"></audio>')
-          $('body').append(oAudio)
+          $('body').append(oAudio);
         } //fin Fplay
 
-        // Fin de la Fscene9
+        //FplayZIK
+        let FplayZIK = function (Pfile) {
+          var oAudio = $('<audio id="idZIK" loop autoplay><source src="Musique-de-fond.mp3" type="audio/mpeg"></audio>')
+          $('body').append(oAudio)
+        }
 
 
          // Fscene12
@@ -74,6 +78,11 @@
         let Fscene11 = function () { // Début Fscene11
           // Stopper précedents sons
           Fstop()
+
+        //FstopZIK
+          var FstopZIK = function () {
+            $('#idZIK').remove()
+          }
 
           Fplay('s9.mp3')
 
@@ -127,7 +136,7 @@
           $(shtml).dialog(oOption)
         }
 
-        // Fin de la Fscene9
+        // Fin de la Fscene10
 
 
          // Fscene9
@@ -197,6 +206,11 @@
         let Fscene7 = function () { // Début Fscene7
           // Stopper précedents sons
           Fstop()
+
+          //FstopZIK
+          var FstopZIK = function () {
+            $('#idZIK').remove()
+          }
 
           Fplay('s5.mp3')
 
@@ -352,6 +366,8 @@
         let Fscene2 = function () { // Début Fscene2
           // Stopper précedents sons
           Fstop()
+
+          FplayZIK()
 
           Fplay('s0.mp3')
 

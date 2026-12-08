@@ -26,6 +26,91 @@
       function () {
         // écrire le JQuery ici
         console.log('*** JQuery ' + $.fn.jquery + ' prêt ***')
+
+        let temps = 60;
+        let score = 0;
+        let chronometre;
+        let jeuTermine = false;
+
+        let pointsGagnes = {
+          portail: false,
+          salon: false,
+          cle: false,
+          couloir: false,
+          liberte: false
+        }
+
+        let FajouterScore = function (etapes, points) {
+           if (!jeuTermine && !pointsGagnes[etapes]){
+           score += points;
+           if (score >100) {
+               score = 100;
+          }
+          pointsGagnes[etapes] = true;
+          $('#score').text('Scrore : ' + score + ' / 100');
+          }
+        }
+
+        let FperdreScore = function (points) {
+        if (!jeuTermine) {
+          score -= points;
+          if (score < 0) {
+              scrore = 0;
+          }
+          $('#score').text('Score : ' + score + ' / 100');
+          }
+        }
+
+        let Fchrono = function () {
+          clearInterval(chronometre);
+
+          temps = 60;
+          score = 0;
+          jeuTermine = false;
+
+          pointsGagnes = {
+            portail: false,
+            salon: false,
+            cle: false,
+            couloir: false,
+            porte: false,
+            liberte: false
+          };
+
+        $('#chrono').remove();
+        $('#score').remove();
+
+        $('body').prepend(
+          '<div id="infosJeu">' +
+          '<h3 id="chrono">Temps : 60 s </h3>' +
+          '<h3 id="score">Score : 0 / 100</h3>' +
+          '</div>'
+        );
+
+        chronometre = setInterval(function () {
+          temps --;
+          $('#chrono').text('Temps : ' + temps + ' s');
+          if (temps <= 0) {
+            clearInterval(chronometre);
+            jeuTermine = true;
+
+            Fstop();
+            FstopZIK();
+
+            $('<div><h2>Temps écoulé ! Tu as perdu !</h2>' +
+              '<h3>Score : ' + score + ' / 100</h3></div>').dialog({
+                title: 'Défaite',
+                modal: true,
+                buttons: {
+                  'Rejouer': function () {
+                    $(this).dialog('destroy').remove();
+                    Fscene1();
+                  }
+                }
+              });
+            }
+          }, 1000);
+        }
         
         // Fplay
         let Fplay = function (Pfile) {  // Début fonction Fplay
@@ -83,6 +168,13 @@
 
          // Fscene12
         let Fscene12  = function () { // Début Fscene12
+
+          FajouterScore('liberte', 30);
+          
+          clearInterval(chronometre);
+
+          jeuTermine = true;
+
           // Stopper précedents sons
           Fstop()
           FstopZIK()
@@ -90,10 +182,12 @@
           Fplay('s10.mp3')
 
           let shtml = '<div>'
-          shtml += '<h6>Bravo, tu es sorti vivant !<h6>'
-          shtml += '<hr/>'
-          shtml += '<center><img src="s10.jpg"></center>'
-          shtml += '</div>'
+          shtml += '<h6>Bravo, tu es sorti vivant !<h6>';
+          shtml += '<hr/>';
+          shtml += '<center><img src="s10.jpg"></center>';
+          shtml +='<h3>Temps restant : ' + temps + ' secondes</h3>';
+          shtml += '<h2>Score final : ' + score + ' / 100</h2>';
+          shtml += '</div>';
 
           oBouton = {
             // Bouton recommence
@@ -148,6 +242,9 @@
 
         // Fscene10
         let Fscene10 = function () { // Début Fscene10
+
+          FajouterScore('porte', 20);
+
           // Stopper précedents sons
           Fstop()
 
@@ -192,7 +289,9 @@
           oBouton = {
             // Bouton recommence
             'Sauter dans le vide': function() { $(this).on('dialogclose', Fscene7 ).dialog('close').dialog('destroy').remove()  } ,
-            'Retourner au couloir': function() { $(this).on('dialogclose', Fscene4 ).dialog('close').dialog('destroy').remove()  }
+            'Retourner au couloir': function() { 
+              FperdreScore(10);
+              $(this).on('dialogclose', Fscene4 ).dialog('close').dialog('destroy').remove()  }
           }
 
           oOption = {
@@ -224,7 +323,9 @@
           oBouton = {
             // Bouton recommence
             'Desendre à la cave': function() { $(this).on('dialogclose', Fscene11 ).dialog('close').dialog('destroy').remove()  },
-            'Retourner au couloir': function() { $(this).on('dialogclose', Fscene4 ).dialog('close').dialog('destroy').remove()  }
+            'Retourner au couloir': function() {
+              FperdreScore(3);
+              $(this).on('dialogclose', Fscene4 ).dialog('close').dialog('destroy').remove()  }
           }
 
           oOption = {
@@ -243,6 +344,9 @@
         let Fscene7 = function () { // Début Fscene7
           // Stopper précedents sons
           Fstop()
+
+          clearInterval(chronometre);
+          jeuTermine = true;
 
           //FstopZIK
           var FstopZIK = function () {
@@ -276,6 +380,9 @@
 
          // Fscene6
         let Fscene6 = function () { // Début Fscene6
+
+          FajouterScore('cle', 20);
+
           // Stopper précedents sons
           Fstop()
 
@@ -339,6 +446,9 @@
 
         // Fscene4
         let Fscene4 = function () { // Début Fscene4
+
+          FajouterScore('couloir', 15);
+
           // Stopper précedents sons
           Fstop()
 
@@ -370,6 +480,9 @@
 
         // Fscene3
         let Fscene3 = function () { // Début Fscene3
+
+          FajouterScore('salon', 20);
+
           // Stopper précedents sons
           Fstop()
 
@@ -383,7 +496,9 @@
 
           oBouton = {
             // Bouton recommence
-            'Toucher le tableau': function() { $(this).on('dialogclose', Fscene7 ).dialog('close').dialog('destroy').remove()  } ,
+            'Toucher le tableau': function() {
+              FperdreScore(10);
+              $(this).on('dialogclose', Fscene7 ).dialog('close').dialog('destroy').remove()  },
             'Fouiller le tiroir': function() { $(this).on('dialogclose', Fscene6 ).dialog('close').dialog('destroy').remove()  }
           }
 
@@ -401,6 +516,9 @@
 
         // Fscene2
         let Fscene2 = function () { // Début Fscene2
+
+          FajouterScore('portail', 10);
+
           // Stopper précedents sons
           Fstop()
 
@@ -434,6 +552,7 @@
         // Debut de Fscene1
         let Fscene1 = function () {
 
+          Fchrono();
 
           // Stopper le son 
           Fstop()
